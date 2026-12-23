@@ -15,7 +15,7 @@ workflows:
           node -e 'const fs=require("fs"); fs.writeFileSync("www/index.html", "<!DOCTYPE html><html><body style=\"background:#0f172a;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;\"><h3>Loading NivasDesk...</h3></body></html>");'
           npm init -y
           npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/ios@^6.0.0
-          node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.nivasdesk.app", appName: "NivasDesk", webDir: "www", server: { url: "https://apartment-management-saas.onrender.com", cleartext: false } }, null, 2));'
+          node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.nivasdesk.app", appName: "NivasDesk", webDir: "www", server: { url: "hhttps://apartment-management-saas.onrender.com", cleartext: false } }, null, 2));'
           npx cap add ios
       - name: Build Unsigned iOS App
         script: |
@@ -25,7 +25,9 @@ workflows:
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            IPHONEOS_DEPLOYMENT_TARGET=15.0 \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
