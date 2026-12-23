@@ -33,7 +33,7 @@ jobs:
             "appName": "NivasDesk",
             "webDir": "www",
             "server": {
-              "url": "https://YOUR-APP.onrender.com",
+              "url": "https://apartment-management-saas.onrender.com",
               "cleartext": false
             }
           }
