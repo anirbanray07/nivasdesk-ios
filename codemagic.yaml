@@ -1,0 +1,40 @@
+workflows:
+  ios-unsigned-ipa:
+    name: NivasDesk Unsigned IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Setup Capacitor iOS Project
+        script: |
+          mkdir -p ios-app/www
+          cd ios-app
+          node -e 'const fs=require("fs"); fs.writeFileSync("www/index.html", "<!DOCTYPE html><html><body style=\"background:#0f172a;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;\"><h3>Loading NivasDesk...</h3></body></html>");'
+          npm init -y
+          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/ios@^6.0.0
+          node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.nivasdesk.app", appName: "NivasDesk", webDir: "www", server: { url: "https://YOUR-APP.onrender.com", cleartext: false } }, null, 2));'
+          npx cap add ios
+      - name: Build Unsigned iOS App
+        script: |
+          cd ios-app
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+      - name: Package Unsigned IPA
+        script: |
+          cd ios-app
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r "$CM_BUILD_DIR/NivasDesk-unsigned.ipa" Payload
+    artifacts:
+      - NivasDesk-unsigned.ipa
