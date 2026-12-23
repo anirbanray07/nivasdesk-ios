@@ -1,0 +1,69 @@
+name: Build NivasDesk Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-ios:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Create Capacitor iOS Wrapper
+        run: |
+          mkdir -p ios-app/www
+          cd ios-app
+          echo '<!DOCTYPE html><html><body style="background:#0f172a;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;"><h3>Loading NivasDesk...</h3></body></html>' > www/index.html
+
+          npm init -y
+          npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/ios@^6.0.0
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.nivasdesk.app",
+            "appName": "NivasDesk",
+            "webDir": "www",
+            "server": {
+              "url": "https://YOUR-APP.onrender.com",
+              "cleartext": false
+            }
+          }
+          EOF
+
+          npx cap add ios
+
+      - name: Build Unsigned iOS App
+        working-directory: ios-app
+        run: |
+          xcodebuild \
+            -workspace ios/App/App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package Unsigned IPA
+        working-directory: ios-app
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ../NivasDesk-unsigned.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NivasDesk-unsigned-ipa
+          path: NivasDesk-unsigned.ipa
