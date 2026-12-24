@@ -15,8 +15,18 @@ workflows:
           node -e 'const fs=require("fs"); fs.writeFileSync("www/index.html", "<!DOCTYPE html><html><body style=\"background:#0f172a;color:#fff;font-family:sans-serif;display:flex;justify-content:center;align-items:center;height:100vh;\"><h3>Loading NivasDesk...</h3></body></html>");'
           npm init -y
           npm install @capacitor/core@^6.0.0 @capacitor/cli@^6.0.0 @capacitor/ios@^6.0.0
-          node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId: "com.nivasdesk.app", appName: "NivasDesk", webDir: "www", server: { url: "https://apartment-management-saas.onrender.com", cleartext: false } }, null, 2));'
+          node -e 'const fs=require("fs"); fs.writeFileSync("capacitor.config.json", JSON.stringify({ appId: "in.nivasdesk.app", appName: "NivasDesk", webDir: "www", server: { url: "https://apartment-management-saas.onrender.com", cleartext: false } }, null, 2));'
           npx cap add ios
+      - name: Add iOS Info.plist Permissions
+        script: |
+          cd ios-app
+          PLIST="ios/App/App/Info.plist"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Allow NivasDesk to take photos of society documents'" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription 'Allow NivasDesk to take photos of society documents'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Allow NivasDesk to select documents or images for upload'" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 'Allow NivasDesk to select documents or images for upload'" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryAddUsageDescription string 'Allow NivasDesk to save PDFs and receipts to your library'" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryAddUsageDescription 'Allow NivasDesk to save PDFs and receipts to your library'" "$PLIST"
       - name: Build Unsigned iOS App
         script: |
           cd ios-app
